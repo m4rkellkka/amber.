@@ -10,6 +10,7 @@ import { placeOrder } from '../api/orders'
 import type { Product } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { useCart } from '../cart/CartContext'
+import { Bead } from '../components/Bead'
 import { BeadRow } from '../components/BeadRow'
 import { LeafSprig } from '../components/nature/decorations'
 import { useCatalog } from '../hooks/useCatalog'
@@ -33,7 +34,8 @@ function AddonRow({ addon, quantity, onChange }: { addon: Product; quantity: num
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1.5, borderBottom: 1, borderColor: 'divider' }}>
       <Checkbox checked={checked} onChange={(e) => onChange(e.target.checked ? 1 : 0)}
-                slotProps={{ input: { 'aria-label': addon.name } }} sx={{ ml: -1 }} />
+                slotProps={{ input: { 'aria-label': addon.name } }} sx={{ ml: -1 }}
+                icon={<Bead size={22} empty />} checkedIcon={<Bead size={22} variant={addon.id} tone={1} />} />
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography sx={{ fontWeight: 600 }}>{addon.name}</Typography>
         <Typography variant="body2" color="text.secondary">{addon.shortDescription}</Typography>
@@ -68,11 +70,17 @@ export function CartPage() {
 
   if (!loading && !pkg) {
     return (
-      <Container maxWidth="sm" sx={{ py: 12, textAlign: 'center' }}>
-        <LeafSprig size={64} sx={{ mx: 'auto', mb: 1 }} />
-        <Typography variant="h2" gutterBottom>Pick a package first</Typography>
+      <Container maxWidth="sm" sx={{ pt: { xs: 8, md: 10 }, textAlign: 'center' }}>
+        {/* An empty thread: nothing hanging on it yet. */}
+        <Box component="svg" viewBox="0 0 320 70" aria-hidden="true" sx={{ display: 'block', width: 300, maxWidth: '90%', mx: 'auto', mb: 2, overflow: 'visible' }}>
+          <path d="M10 12 Q160 92 310 12" fill="none" stroke="#7A5A34" strokeWidth={1.3} strokeLinecap="round" />
+          <circle cx={10} cy={12} r={3.2} fill="#7A5A34" />
+          <circle cx={310} cy={12} r={3.2} fill="#7A5A34" />
+        </Box>
+        <LeafSprig size={56} sx={{ mx: 'auto', mt: -9, mb: 3, ml: 'calc(50% + 100px)' }} />
+        <Typography variant="h2" gutterBottom>Nothing on the thread yet</Typography>
         <Typography color="text.secondary" sx={{ mb: 3 }}>
-          Your order starts with one package. Then you can add extras and describe your project.
+          Your order starts with one package: pick it and its bead moves here. Then you can add extras and describe your project.
         </Typography>
         <Button component={RouterLink} to="/#packages" variant="contained" size="large">See packages</Button>
       </Container>
@@ -139,7 +147,7 @@ export function CartPage() {
             </Alert>
           )}
 
-          <Typography variant="h4" sx={{ mt: 5, mb: 1 }}>Add-ons</Typography>
+          <Typography variant="h4" component="h2" sx={{ mt: 5, mb: 1 }}>Add-ons</Typography>
           <Box>
             {loading
               ? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} height={56} />)
@@ -149,7 +157,7 @@ export function CartPage() {
               ))}
           </Box>
 
-          <Typography variant="h4" sx={{ mt: 5, mb: 1.5 }}>Your brief</Typography>
+          <Typography variant="h4" component="h2" sx={{ mt: 5, mb: 1.5 }}>Your brief</Typography>
           <TextField
             multiline minRows={5} fullWidth value={cart.brief}
             onChange={(e) => cart.setBrief(e.target.value.slice(0, BRIEF_LIMIT))}
@@ -159,7 +167,7 @@ export function CartPage() {
         </Box>
 
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 3, bgcolor: tokens.cream, position: { md: 'sticky' }, top: { md: 24 } }}>
-          <Typography variant="h4" sx={{ mb: 2 }}>Summary</Typography>
+          <Typography variant="h4" component="h2" sx={{ mb: 2 }}>Summary</Typography>
           {pkg && (
             <Box sx={{ display: 'grid', gap: 1 }}>
               <Line label={pkg.name} value={pkg.price} />
