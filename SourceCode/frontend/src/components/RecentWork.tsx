@@ -1,18 +1,21 @@
 import { Box, Typography } from '@mui/material'
 import { content, type Work } from '../content'
-import { cardShadow, tokens } from '../theme/theme'
-import { CornerIvy, LeafBullet } from './nature/decorations'
+import type { ReactNode } from 'react'
+import { cardShadow, fonts, tokens } from '../theme/theme'
+import { CornerIvy } from './nature/decorations'
 
-/** Small spaced-out label with a leaf, above a section title. */
-export function Eyebrow({ children }: { children: string }) {
+/** A section title with a handwritten side note, like a margin comment. */
+export function SectionTitle({ children, note, tilt = -3 }: { children: ReactNode; note: string; tilt?: number }) {
   return (
-    <Typography component="p" sx={{
-      display: 'flex', alignItems: 'center', gap: 1, mb: 1,
-      fontSize: 13, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: tokens.terracotta,
-    }}>
-      <LeafBullet size={14} />
-      {children}
-    </Typography>
+    <Box sx={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 2.5, rowGap: 0.5 }}>
+      <Typography variant="h2">{children}</Typography>
+      <Typography component="p" sx={{
+        fontFamily: fonts.hand, fontSize: { xs: 20, md: 23 }, lineHeight: 1.1, color: tokens.terracotta,
+        transform: `rotate(${tilt}deg)`, transformOrigin: 'left center',
+      }}>
+        {note}
+      </Typography>
+    </Box>
   )
 }
 
@@ -66,8 +69,9 @@ export function RecentWork() {
   const [main, ...rest] = content.recentWork
   return (
     <Box component="section" id="work" sx={{ scrollMarginTop: 24 }}>
-      <Eyebrow>things I made lately</Eyebrow>
-      <Typography variant="h2" sx={{ mb: 4 }}>Recent work</Typography>
+      <Box sx={{ mb: { xs: 3, md: 4.5 } }}>
+        <SectionTitle note="things I made lately">Recent <i>work</i></SectionTitle>
+      </Box>
       <Box sx={{ display: 'grid', gap: { xs: 3, md: 3.5 }, gridTemplateColumns: { xs: '1fr', md: '2fr 1fr' } }}>
         <Print work={main} height={{ xs: 240, md: 340 }} tilt={-1.1} dark ivy position="center 45%"
                tape={{ color: 'rgba(241, 217, 160, 0.85)', tilt: 3, left: '62%' }} />
