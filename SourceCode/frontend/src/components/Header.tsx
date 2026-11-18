@@ -73,7 +73,7 @@ export function Header() {
   const { user, loading } = useAuth()
   const { packageId } = useCart()
   return (
-    <Box component="header" sx={{ position: 'relative', borderBottom: 1, borderColor: 'divider' }}>
+    <Box component="header" sx={{ position: 'relative', zIndex: 3 }}>
       <Container maxWidth="lg" sx={{ height: 72, display: 'flex', alignItems: 'center', gap: 3 }}>
         <Link component={RouterLink} to="/" underline="none" color="inherit"
               sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -96,8 +96,8 @@ export function Header() {
         </Stack>
 
         {packageId !== null && (
-          <Button component={RouterLink} to="/cart" variant="outlined" color="secondary" size="small"
-                  startIcon={<Bead size={10} />}>
+          <Button id="cart-button" component={RouterLink} to="/cart" variant="outlined" color="secondary" size="small"
+                  startIcon={<Bead size={14} />}>
             Your order
           </Button>
         )}
