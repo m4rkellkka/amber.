@@ -6,7 +6,7 @@ export const tokens = {
   amberDark: '#C9690C',
   amberHover: '#F39A36',
   ink: '#1E1710',
-  inkMuted: '#6E6153',
+  inkMuted: '#5E5143',
   link: '#4F6B3A',
   cream: '#FFFBF5',
   sand: '#F3EBDC',
@@ -49,11 +49,14 @@ const headings = {
   lineHeight: 1.1,
 }
 
+/** Tinted message boxes instead of the stock red/green/orange alerts. */
+const alertTint = (bg: string, edge: string) => ({ backgroundColor: bg, color: tokens.ink, borderLeft: `3px solid ${edge}` })
+
 export const theme = createTheme({
   palette: {
     mode: 'light',
     primary: { main: tokens.amber, dark: tokens.amberDark, contrastText: tokens.ink },
-    secondary: { main: tokens.ink, contrastText: '#FFFFFF' },
+    secondary: { main: tokens.forest, contrastText: tokens.cream },
     success: { main: tokens.moss },
     text: { primary: tokens.ink, secondary: tokens.inkMuted },
     background: { default: tokens.paper, paper: tokens.cream },
@@ -62,11 +65,17 @@ export const theme = createTheme({
   shape: { borderRadius: 10 },
   typography: {
     fontFamily: fonts.body,
-    h1: { ...headings, fontSize: 'clamp(2.25rem, 5vw, 3.25rem)' },
-    h2: { ...headings, fontSize: 'clamp(1.75rem, 3.5vw, 2.25rem)' },
-    h3: { ...headings, fontSize: '1.5rem' },
-    h4: { ...headings, fontSize: '1.25rem' },
-    body1: { fontSize: '1.0625rem', lineHeight: 1.7 },
+    // Big jumps between levels: the page title should clearly outrank section titles.
+    h1: {
+      ...headings, fontWeight: 500, lineHeight: 1.02, letterSpacing: '-0.024em',
+      fontVariationSettings: '"SOFT" 100, "WONK" 1, "opsz" 144',
+      fontSize: 'clamp(2.6rem, 6.4vw, 4.75rem)',
+    },
+    h2: { ...headings, fontSize: 'clamp(2rem, 4vw, 2.75rem)', lineHeight: 1.06, letterSpacing: '-0.018em' },
+    h3: { ...headings, fontSize: '1.625rem' },
+    h4: { ...headings, fontSize: '1.25rem', fontWeight: 620 },
+    body1: { fontSize: '1.0625rem', lineHeight: 1.65 },
+    body2: { fontSize: '0.9375rem', lineHeight: 1.55 },
     button: { textTransform: 'none', fontWeight: 600 },
   },
   components: {
@@ -103,19 +112,77 @@ export const theme = createTheme({
       defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
-          borderRadius: 10,
-          paddingInline: 18,
+          borderRadius: 999,
+          paddingInline: 20,
+          transition: 'transform .15s ease, box-shadow .15s ease, background-color .15s ease',
           variants: [
+            {
+              // A pebble, not a flat slab: a darker lip at the bottom and a little lift on hover.
+              props: { variant: 'contained' },
+              style: {
+                boxShadow: 'inset 0 -2px 0 rgba(60, 30, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.28)',
+                '&:hover': { transform: 'translateY(-1px)', boxShadow: 'inset 0 -2px 0 rgba(60, 30, 0, 0.18), 0 4px 10px rgba(60, 40, 10, 0.12)' },
+                '&:active': { transform: 'translateY(0)' },
+              },
+            },
             {
               props: { variant: 'contained', color: 'primary' },
               style: { '&:hover': { backgroundColor: tokens.amberHover } },
             },
+            { props: { size: 'large' }, style: { paddingBlock: 10, paddingInline: 26, fontSize: 16 } },
           ],
         },
       },
     },
     MuiLink: {
       defaultProps: { underline: 'hover' },
+    },
+    MuiAlert: {
+      defaultProps: { icon: false },
+      styleOverrides: {
+        root: {
+          borderRadius: 6,
+          variants: [
+            { props: { severity: 'error' }, style: alertTint('#F6E0D3', tokens.terracotta) },
+            { props: { severity: 'warning' }, style: alertTint('#F5E6C2', tokens.amberDark) },
+            { props: { severity: 'success' }, style: alertTint(tokens.sageWash, tokens.moss) },
+            { props: { severity: 'info' }, style: alertTint(tokens.sand, tokens.stone) },
+          ],
+        },
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
+          backgroundColor: tokens.cream,
+          '& .MuiOutlinedInput-notchedOutline': { borderColor: tokens.stone },
+          '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: tokens.inkMuted },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: tokens.moss, borderWidth: 1.5 },
+        },
+      },
+    },
+    MuiInputLabel: {
+      styleOverrides: { root: { '&.Mui-focused': { color: tokens.moss } } },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: { backgroundColor: tokens.cream, backgroundImage: grain, borderRadius: 20, boxShadow: '0 24px 60px rgba(40, 28, 10, 0.22)' },
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: { backgroundColor: tokens.cream, borderRadius: 14, border: `1px solid ${tokens.line}`, boxShadow: cardShadow },
+      },
+    },
+    MuiSkeleton: {
+      styleOverrides: { root: { backgroundColor: 'rgba(110, 80, 40, 0.08)' } },
+    },
+    MuiTooltip: {
+      styleOverrides: {
+        tooltip: { backgroundColor: tokens.forest, color: tokens.cream, fontSize: 13, borderRadius: 8, padding: '6px 10px' },
+        arrow: { color: tokens.forest },
+      },
     },
     MuiPaper: {
       styleOverrides: {
