@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link as RouterLink, useNavigate, useParams } from 'react-router'
+import { isAxiosError } from 'axios'
 import { Alert, Box, Button, Container, Link, Paper, Skeleton, Typography } from '@mui/material'
 import { fetchProduct } from '../api/catalog'
 import { errorMessage } from '../api/client'
@@ -33,15 +34,16 @@ export function PackagePage() {
     let cancelled = false
     fetchProduct(slug)
       .then((p) => { if (!cancelled) setLoaded({ slug, product: p }) })
-      .catch((e: { response?: { status?: number } }) => {
-        if (!cancelled) setLoaded({ slug, error: { status: e.response?.status, message: errorMessage(e) } })
+      .catch((e) => {
+        const status = isAxiosError(e) ? e.response?.status : undefined
+        if (!cancelled) setLoaded({ slug, error: { status, message: errorMessage(e) } })
       })
     return () => { cancelled = true }
   }, [slug])
 
   if (error?.status === 404 || (product && product.type !== 'PACKAGE')) return <NotFoundPage />
 
-  const soldOut = product?.stock !== null && product?.stock !== undefined && product.stock <= 0
+  const soldOut = product !== null && product.stock !== null && product.stock <= 0
 
   const order = () => {
     if (!product) return
