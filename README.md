@@ -53,7 +53,7 @@ A few decisions worth a look:
 - **The last slot is safe.** Placing an order is one transaction that locks the package row
   (`SELECT … FOR UPDATE`), so two clients can't both take the last slot. Sold out → `409`.
 - **Admin needs a verified email.** The role lives in the database; an account becomes `ADMIN` only if its email is in
-  `ADMIN_EMAILS` *and* Firebase confirms the person owns it. `/api/admin/**` is checked in `SecurityConfig` and again
+  `ADMIN_EMAILS` *and* Firebase confirms the person owns it, and goes back to `USER` once the email leaves the list. `/api/admin/**` is checked in `SecurityConfig` and again
   with `@PreAuthorize`.
 - **Q&A respects privacy.** Unanswered questions are visible only to their author and the admin; only first names are shown.
 
@@ -63,7 +63,7 @@ A few decisions worth a look:
 SourceCode/
   frontend/   React app — src/{api, auth, cart, components, hooks, pages, theme}
   backend/    Spring Boot app — application.properties included
-  database/   PostgreSQL dump
+  database/   PostgreSQL dump (amber.dump, made with pg_dump -F c)
 docs/images/  screenshots for this page
 ```
 
@@ -75,9 +75,11 @@ Requirements: Java 21, Node.js 20+, PostgreSQL 16.
 
 ```bash
 createdb -U postgres amber
+pg_restore -U postgres -d amber SourceCode/database/amber.dump
 ```
 
-Tables are created by Hibernate on the first start, and the starting catalog is seeded automatically.
+The dump has the catalog plus a few demo clients, orders and questions. Without it the app still starts on an empty
+`amber` database: Hibernate creates the tables and the starting catalog is seeded automatically.
 
 ### 2. Back-end (port 8080)
 
@@ -117,13 +119,14 @@ createdb -U postgres amber_test
 cd SourceCode/backend && ./mvnw test
 ```
 
-44 tests: unit tests for the order rules (`OrderServiceTest`, Mockito, no database) and integration tests for every
-API area (`security`, `order`, `question`, `admin`) on a separate database, with Firebase mocked.
+45 tests: 12 unit tests for the order rules (`OrderServiceTest`, Mockito, no database) and 33 integration tests for
+every API area (`security`, `order`, `question`, `admin`) on a separate database, with Firebase mocked.
 
 ## Releases
 
 Each finished phase is a tagged release: `v0.1.0` back-end foundation · `v0.2.0` sign-in · `v0.3.0` catalog and
-checkout · `v0.4.0` order history and Q&A · `v0.5.0` admin panel · `v0.6.0` polish and demo data.
+checkout · `v0.4.0` order history and Q&A · `v0.5.0` admin panel · `v0.6.0` polish and demo data · `v0.7.0` warm paper
+redesign · `v0.8.0` serif headings, vines and the report.
 
 ---
 
