@@ -60,8 +60,11 @@ public class UserService {
             user.setDisplayName(token.name());
             changed = true;
         }
-        if (user.getRole() != Role.ADMIN && isAdmin(email, token.emailVerified())) {
-            user.setRole(Role.ADMIN);
+        // The role follows ADMIN_EMAILS on every request: removing an email from the list
+        // (or changing the account's email) takes the admin rights away again.
+        Role role = isAdmin(email, token.emailVerified()) ? Role.ADMIN : Role.USER;
+        if (user.getRole() != role) {
+            user.setRole(role);
             changed = true;
         }
         return changed ? userRepository.saveAndFlush(user) : user;

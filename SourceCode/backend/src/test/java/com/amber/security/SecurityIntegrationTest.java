@@ -57,6 +57,20 @@ class SecurityIntegrationTest extends ApiTestBase {
     }
 
     @Test
+    void adminLosesRoleWhenEmailIsNoLongerInTheList() throws Exception {
+        tokenFor("t-old-admin", "uid-old-admin", "admin@test.dev", true);
+        mvc.perform(get("/api/me").header("Authorization", "Bearer t-old-admin"))
+                .andExpect(jsonPath("$.role").value("ADMIN"));
+
+        tokenFor("t-old-admin", "uid-old-admin", "former-admin@test.dev", true);
+        mvc.perform(get("/api/me").header("Authorization", "Bearer t-old-admin"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("USER"));
+        mvc.perform(get("/api/admin/summary").header("Authorization", "Bearer t-old-admin"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void adminRoutesAreForbiddenForUsers() throws Exception {
         tokenFor("t-user2", "uid-user2", "user2@test.dev", true);
         mvc.perform(get("/api/admin/summary").header("Authorization", "Bearer t-user2"))
