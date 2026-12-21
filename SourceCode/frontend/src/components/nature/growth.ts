@@ -89,10 +89,6 @@ export interface Berry { x: number; y: number; r: number }
 export interface Grown {
   /** Filled, tapering stem outline. */
   stem: string
-  /** Centre line of the stem, used to reveal the vine when it "grows". */
-  spine: string
-  /** Where along the whole plant this vine starts (0..1), for grow timing. */
-  offset: number
   leaves: Leaf[]
   tendrils: Tendril[]
   berries: Berry[]
@@ -100,7 +96,7 @@ export interface Grown {
 }
 
 /** Grows one vine (and its side branches) from a seed. Pure: same options, same vine. */
-export function grow(o: GrowOptions, offset = 0): Grown {
+export function grow(o: GrowOptions): Grown {
   const r = rng(o.seed)
   const step = o.step ?? 14
   const wander = o.wander ?? 16
@@ -193,9 +189,9 @@ export function grow(o: GrowOptions, offset = 0): Grown {
       seed: o.seed * 31 + k + 7, start: pts[i], angle: heading(i) + b.turn, length: b.length,
       width: [wHere * 0.75, w1], leafSize: [lerp(s0, s1, b.at) * 0.95, s1], branches: undefined,
       berryChance: (o.berryChance ?? 0) * 0.5,
-    }, offset + b.at * (1 - offset))
+    })
   })
 
-  return { stem, spine: smooth(pts), offset, leaves, tendrils, berries, children }
+  return { stem, leaves, tendrils, berries, children }
 }
 

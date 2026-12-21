@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react'
 import { Box, type SxProps, type Theme } from '@mui/material'
 import { keyframes } from '@mui/material/styles'
 import { dryLeaf, greens, grow, rng, sunlitGreens, type Grown } from './growth'
@@ -93,48 +92,6 @@ export function CornerIvy({ variant = 'slots', corner = 'tr', scale = 1, sx }: {
            ...(corner === 'tr' ? { right: offset } : { left: offset, transform: 'scaleX(-1)' }),
          }, ...extra(sx)]}>
       <Vine vines={ivies[variant]} />
-    </Box>
-  )
-}
-
-/* ---------- section divider ---------- */
-
-const divider: Grown[] = [
-  grow({
-    seed: 503, start: [8, 30], angle: 0, length: 620, step: 16, wander: 9, pull: 0.22, width: [2.6, 0.8],
-    leafSize: [1.05, 0.65], leafChance: 0.75, berryChance: 0.05, tendrilChance: 0.08, swayChance: 0.2,
-    branches: [{ at: 0.3, turn: -30, length: 60 }, { at: 0.7, turn: 28, length: 50 }],
-  }),
-]
-
-function prefersStill(): boolean {
-  return typeof window === 'undefined'
-    || !('IntersectionObserver' in window)
-    || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-/** A vine between sections. It grows once, the first time it scrolls into view. */
-export function VineDivider({ sx }: { sx?: SxProps<Theme> }) {
-  const ref = useRef<SVGSVGElement>(null)
-  const [grown, setGrown] = useState(prefersStill)
-
-  useEffect(() => {
-    const el = ref.current
-    if (grown || !el) return
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setGrown(true)
-        io.disconnect()
-      }
-    }, { threshold: 0.5 })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [grown])
-
-  return (
-    <Box ref={ref} component="svg" viewBox="0 0 640 60" {...decor}
-         sx={[{ ...base, width: '100%', maxWidth: 640, height: 'auto', mx: 'auto' }, ...extra(sx)]}>
-      <Vine vines={divider} grown={grown} />
     </Box>
   )
 }

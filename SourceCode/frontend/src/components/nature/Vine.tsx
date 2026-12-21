@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import { tokens } from '../../theme/theme'
 import type { Berry, Grown, Leaf, LeafKind, Tendril } from './growth'
 import { n1 } from './growth'
@@ -80,46 +80,15 @@ function flatten(v: Grown, out: Grown[] = []): Grown[] {
   return out
 }
 
-interface VineProps {
-  vines: readonly Grown[]
-  /**
-   * undefined: drawn as is. false/true: hidden/revealed along the stem,
-   * which lets a parent "grow" the vine when it scrolls into view.
-   */
-  grown?: boolean
-  /** Seconds the grow animation takes. */
-  growTime?: number
-}
-
 /** Renders grown vines inside an <svg>: all stems first, then leaves on top. */
-export function Vine({ vines, grown, growTime = 2.2 }: VineProps) {
-  const maskId = useId()
+export function Vine({ vines }: { vines: readonly Grown[] }) {
   const all = vines.flatMap((v) => flatten(v))
-  const art = (
+  return (
     <>
       {all.map((v, i) => <path key={`s${i}`} d={v.stem} fill={stemColor} />)}
       {all.map((v, i) => <Tendrils key={`t${i}`} items={v.tendrils} />)}
       {all.map((v, i) => <Leaves key={`l${i}`} items={v.leaves} />)}
       {all.map((v, i) => <Berries key={`b${i}`} items={v.berries} />)}
-    </>
-  )
-  if (grown === undefined) return art
-
-  // A wide stroke along each stem, drawn in over time, uncovers the stem and the leaves next to it.
-  return (
-    <>
-      <defs>
-        <mask id={maskId} maskUnits="userSpaceOnUse" x={-2000} y={-2000} width={6000} height={6000}>
-          {all.map((v, i) => (
-            <path key={i} d={v.spine} fill="none" stroke="#fff" strokeWidth={80} pathLength={1}
-                  style={{
-                    strokeDasharray: 1, strokeDashoffset: grown ? 0 : 1,
-                    transition: `stroke-dashoffset ${n1(growTime * (1 - v.offset))}s cubic-bezier(.45,.05,.35,1) ${n1(growTime * v.offset)}s`,
-                  }} />
-          ))}
-        </mask>
-      </defs>
-      <g mask={`url(#${maskId})`}>{art}</g>
     </>
   )
 }
