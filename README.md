@@ -126,7 +126,8 @@ every API area (`security`, `order`, `question`, `admin`) on a separate database
 
 Each finished phase is a tagged release: `v0.1.0` back-end foundation · `v0.2.0` sign-in · `v0.3.0` catalog and
 checkout · `v0.4.0` order history and Q&A · `v0.5.0` admin panel · `v0.6.0` polish and demo data · `v0.7.0` warm paper
-redesign · `v0.8.0` serif headings, vines and the report.
+redesign · `v0.8.0` serif headings, vines and the report · `v1.0.0` amber bead string, database dump and the
+final submission.
 
 ---
 
